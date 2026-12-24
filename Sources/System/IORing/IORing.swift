@@ -5,6 +5,8 @@
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
+
+ Changed in rule-forks/apple-swift-system.
 */
 
 #if compiler(>=6.2) && $Lifetimes
@@ -497,8 +499,8 @@ public struct IORing: ~Copyable {
 
         // fill submission ring array with 1:1 map to underlying SQEs
         // (happens after all properties are initialized)
-        for i in 0 ..< self.submissionRing.array.count {
-            self.submissionRing.array[i] = UInt32(i)
+        for index in self.submissionRing.array.indices {
+            self.submissionRing.array[index] = UInt32(index)
         }
     }
 
