@@ -5,8 +5,6 @@
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
-
- Changed in rule-forks/apple-swift-system.
 */
 
 #if compiler(>=6.2) && $Lifetimes
@@ -25,13 +23,6 @@ internal struct RawIORequest: ~Copyable {
 
     @inlinable public init() {
         self.rawValue = swift_io_uring_sqe()
-    }
-}
-
-extension RawIORequest {
-    @inlinable var sqe: swift_io_uring_sqe {
-        _read { yield rawValue }
-        _modify { yield &rawValue }
     }
 }
 
@@ -234,9 +225,9 @@ extension RawIORequest {
         return try withUnsafePointer(to: &ts) { tsPtr throws(E) -> R in
             var req: RawIORequest = RawIORequest()
             req.operation = .link_timeout
-            req.sqe.timeout_flags = flags.rawValue
-            req.sqe.len = 1
-            req.sqe.addr = UInt64(UInt(bitPattern: tsPtr))
+            req.rawValue.timeout_flags = flags.rawValue
+            req.rawValue.len = 1
+            req.rawValue.addr = UInt64(UInt(bitPattern: tsPtr))
             timeoutEntry.pointee = req.rawValue
             return try work()
         }

@@ -1,10 +1,4 @@
-# apple-swift-system
-
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
-
-A fork of `apple/swift-system`. Not affiliated with `apple`.
-
-## Swift System
+# Swift System
 
 Swift System provides idiomatic interfaces to system calls and low-level currency types. Our vision is for System to act as the single home for low-level system interfaces for all supported Swift platforms.
 
@@ -100,6 +94,10 @@ We'd like this package to quickly embrace Swift language and toolchain improveme
 
 (Note: the package has no minimum deployment target, so while it does require clients to use a recent Swift toolchain to build it, the code itself is able to run on any OS release that supports running Swift code.)
 
+## Licensing
+
+See [LICENSE](LICENSE.txt) for license information. 
+
 ## Contributing
 
 Before contributing, please read [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -129,7 +127,3 @@ For example, anything landing on `release/1.8.x` will eventually appear on `rele
 Like all Swift.org projects, we would like the Swift System project to foster a diverse and friendly community. We expect contributors to adhere to the [Swift.org Code of Conduct](https://swift.org/code-of-conduct/). A copy of this document is [available in this repository][coc].
 
 [coc]: https://github.com/apple/.github/blob/main/CODE_OF_CONDUCT.md
-
-## Licence
-
-This fork's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. What comes from `apple/swift-system` stays under the Apache License 2.0 with Runtime Library Exception, in `LICENSE-APACHE` and `NOTICE`, and each file from the upstream keeps its header. This README was changed.
