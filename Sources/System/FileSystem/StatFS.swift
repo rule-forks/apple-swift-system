@@ -7,6 +7,8 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
+// Changed in rule-forks/apple-swift-system.
+//
 //===----------------------------------------------------------------------===//
 
 #if os(Windows)
@@ -726,63 +728,64 @@ extension StatFS {
   /// OpenBSD's `mount_info` union are not compared. Name buffers are compared
   /// only up to their NUL terminators.
   public static func == (lhs: Self, rhs: Self) -> Bool {
-    guard lhs.rawValue.f_bsize == rhs.rawValue.f_bsize,
-          lhs.rawValue.f_blocks == rhs.rawValue.f_blocks,
-          lhs.rawValue.f_bfree == rhs.rawValue.f_bfree,
-          lhs.rawValue.f_bavail == rhs.rawValue.f_bavail,
-          lhs.rawValue.f_files == rhs.rawValue.f_files,
-          lhs.rawValue.f_ffree == rhs.rawValue.f_ffree,
+    let (left, right) = (lhs.rawValue, rhs.rawValue)
+    guard left.f_bsize == right.f_bsize,
+          left.f_blocks == right.f_blocks,
+          left.f_bfree == right.f_bfree,
+          left.f_bavail == right.f_bavail,
+          left.f_files == right.f_files,
+          left.f_ffree == right.f_ffree,
           lhs.fileSystemID == rhs.fileSystemID else {
       return false
     }
 
     #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD) || os(OpenBSD)
-    guard lhs.rawValue.f_iosize == rhs.rawValue.f_iosize,
-          lhs.rawValue.f_flags == rhs.rawValue.f_flags,
-          lhs.rawValue.f_owner == rhs.rawValue.f_owner,
-          _nullTerminatedBytesEqual(lhs.rawValue.f_fstypename,
-                                    rhs.rawValue.f_fstypename),
-          _nullTerminatedBytesEqual(lhs.rawValue.f_mntonname,
-                                    rhs.rawValue.f_mntonname),
-          _nullTerminatedBytesEqual(lhs.rawValue.f_mntfromname,
-                                    rhs.rawValue.f_mntfromname) else {
+    guard left.f_iosize == right.f_iosize,
+          left.f_flags == right.f_flags,
+          left.f_owner == right.f_owner,
+          _nullTerminatedBytesEqual(left.f_fstypename,
+                                    right.f_fstypename),
+          _nullTerminatedBytesEqual(left.f_mntonname,
+                                    right.f_mntonname),
+          _nullTerminatedBytesEqual(left.f_mntfromname,
+                                    right.f_mntfromname) else {
       return false
     }
     #elseif os(Linux) || os(Android)
-    guard lhs.rawValue.f_type == rhs.rawValue.f_type,
-          lhs.rawValue.f_frsize == rhs.rawValue.f_frsize,
-          lhs.rawValue.f_flags == rhs.rawValue.f_flags,
-          lhs.rawValue.f_namelen == rhs.rawValue.f_namelen else {
+    guard left.f_type == right.f_type,
+          left.f_frsize == right.f_frsize,
+          left.f_flags == right.f_flags,
+          left.f_namelen == right.f_namelen else {
       return false
     }
     #endif
 
     #if SYSTEM_PACKAGE_DARWIN
-    guard lhs.rawValue.f_type == rhs.rawValue.f_type,
-          lhs.rawValue.f_fssubtype == rhs.rawValue.f_fssubtype,
-          lhs.rawValue.f_flags_ext == rhs.rawValue.f_flags_ext else {
+    guard left.f_type == right.f_type,
+          left.f_fssubtype == right.f_fssubtype,
+          left.f_flags_ext == right.f_flags_ext else {
       return false
     }
     #elseif os(FreeBSD)
-    guard lhs.rawValue.f_version == rhs.rawValue.f_version,
-          lhs.rawValue.f_type == rhs.rawValue.f_type,
-          lhs.rawValue.f_namemax == rhs.rawValue.f_namemax,
-          lhs.rawValue.f_syncwrites == rhs.rawValue.f_syncwrites,
-          lhs.rawValue.f_asyncwrites == rhs.rawValue.f_asyncwrites,
-          lhs.rawValue.f_syncreads == rhs.rawValue.f_syncreads,
-          lhs.rawValue.f_asyncreads == rhs.rawValue.f_asyncreads else {
+    guard left.f_version == right.f_version,
+          left.f_type == right.f_type,
+          left.f_namemax == right.f_namemax,
+          left.f_syncwrites == right.f_syncwrites,
+          left.f_asyncwrites == right.f_asyncwrites,
+          left.f_syncreads == right.f_syncreads,
+          left.f_asyncreads == right.f_asyncreads else {
       return false
     }
     #elseif os(OpenBSD)
-    guard lhs.rawValue.f_favail == rhs.rawValue.f_favail,
-          lhs.rawValue.f_namemax == rhs.rawValue.f_namemax,
-          lhs.rawValue.f_syncwrites == rhs.rawValue.f_syncwrites,
-          lhs.rawValue.f_syncreads == rhs.rawValue.f_syncreads,
-          lhs.rawValue.f_asyncwrites == rhs.rawValue.f_asyncwrites,
-          lhs.rawValue.f_asyncreads == rhs.rawValue.f_asyncreads,
-          lhs.rawValue.f_ctime == rhs.rawValue.f_ctime,
-          _nullTerminatedBytesEqual(lhs.rawValue.f_mntfromspec,
-                                    rhs.rawValue.f_mntfromspec) else {
+    guard left.f_favail == right.f_favail,
+          left.f_namemax == right.f_namemax,
+          left.f_syncwrites == right.f_syncwrites,
+          left.f_syncreads == right.f_syncreads,
+          left.f_asyncwrites == right.f_asyncwrites,
+          left.f_asyncreads == right.f_asyncreads,
+          left.f_ctime == right.f_ctime,
+          _nullTerminatedBytesEqual(left.f_mntfromspec,
+                                    right.f_mntfromspec) else {
       return false
     }
     #endif
@@ -795,49 +798,50 @@ extension StatFS {
   /// These are the same fields compared by `==`. Reserved/"spare" fields are
   /// not hashed, and name buffers are hashed only up to their NUL terminators.
   public func hash(into hasher: inout Hasher) {
-    hasher.combine(rawValue.f_bsize)
-    hasher.combine(rawValue.f_blocks)
-    hasher.combine(rawValue.f_bfree)
-    hasher.combine(rawValue.f_bavail)
-    hasher.combine(rawValue.f_files)
-    hasher.combine(rawValue.f_ffree)
+    let raw = rawValue
+    hasher.combine(raw.f_bsize)
+    hasher.combine(raw.f_blocks)
+    hasher.combine(raw.f_bfree)
+    hasher.combine(raw.f_bavail)
+    hasher.combine(raw.f_files)
+    hasher.combine(raw.f_ffree)
     hasher.combine(fileSystemID)
 
     #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD) || os(OpenBSD)
-    hasher.combine(rawValue.f_iosize)
-    hasher.combine(rawValue.f_flags)
-    hasher.combine(rawValue.f_owner)
-    Self._combineNullTerminatedBytes(rawValue.f_fstypename, into: &hasher)
-    Self._combineNullTerminatedBytes(rawValue.f_mntonname, into: &hasher)
-    Self._combineNullTerminatedBytes(rawValue.f_mntfromname, into: &hasher)
+    hasher.combine(raw.f_iosize)
+    hasher.combine(raw.f_flags)
+    hasher.combine(raw.f_owner)
+    Self._combineNullTerminatedBytes(raw.f_fstypename, into: &hasher)
+    Self._combineNullTerminatedBytes(raw.f_mntonname, into: &hasher)
+    Self._combineNullTerminatedBytes(raw.f_mntfromname, into: &hasher)
     #elseif os(Linux) || os(Android)
-    hasher.combine(rawValue.f_type)
-    hasher.combine(rawValue.f_frsize)
-    hasher.combine(rawValue.f_flags)
-    hasher.combine(rawValue.f_namelen)
+    hasher.combine(raw.f_type)
+    hasher.combine(raw.f_frsize)
+    hasher.combine(raw.f_flags)
+    hasher.combine(raw.f_namelen)
     #endif
 
     #if SYSTEM_PACKAGE_DARWIN
-    hasher.combine(rawValue.f_type)
-    hasher.combine(rawValue.f_fssubtype)
-    hasher.combine(rawValue.f_flags_ext)
+    hasher.combine(raw.f_type)
+    hasher.combine(raw.f_fssubtype)
+    hasher.combine(raw.f_flags_ext)
     #elseif os(FreeBSD)
-    hasher.combine(rawValue.f_version)
-    hasher.combine(rawValue.f_type)
-    hasher.combine(rawValue.f_namemax)
-    hasher.combine(rawValue.f_syncwrites)
-    hasher.combine(rawValue.f_asyncwrites)
-    hasher.combine(rawValue.f_syncreads)
-    hasher.combine(rawValue.f_asyncreads)
+    hasher.combine(raw.f_version)
+    hasher.combine(raw.f_type)
+    hasher.combine(raw.f_namemax)
+    hasher.combine(raw.f_syncwrites)
+    hasher.combine(raw.f_asyncwrites)
+    hasher.combine(raw.f_syncreads)
+    hasher.combine(raw.f_asyncreads)
     #elseif os(OpenBSD)
-    hasher.combine(rawValue.f_favail)
-    hasher.combine(rawValue.f_namemax)
-    hasher.combine(rawValue.f_syncwrites)
-    hasher.combine(rawValue.f_syncreads)
-    hasher.combine(rawValue.f_asyncwrites)
-    hasher.combine(rawValue.f_asyncreads)
-    hasher.combine(rawValue.f_ctime)
-    Self._combineNullTerminatedBytes(rawValue.f_mntfromspec, into: &hasher)
+    hasher.combine(raw.f_favail)
+    hasher.combine(raw.f_namemax)
+    hasher.combine(raw.f_syncwrites)
+    hasher.combine(raw.f_syncreads)
+    hasher.combine(raw.f_asyncwrites)
+    hasher.combine(raw.f_asyncreads)
+    hasher.combine(raw.f_ctime)
+    Self._combineNullTerminatedBytes(raw.f_mntfromspec, into: &hasher)
     #endif
   }
 

@@ -7,6 +7,8 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
+// Changed in rule-forks/apple-swift-system.
+//
 //===----------------------------------------------------------------------===//
 
 #if !os(Windows)
@@ -540,16 +542,17 @@ extension Stat: Equatable {
   ///
   /// Alignment padding and platform reserved/"spare" fields are not compared.
   public static func == (lhs: Self, rhs: Self) -> Bool {
-    guard lhs.rawValue.st_dev == rhs.rawValue.st_dev,
-          lhs.rawValue.st_ino == rhs.rawValue.st_ino,
-          lhs.rawValue.st_mode == rhs.rawValue.st_mode,
-          lhs.rawValue.st_nlink == rhs.rawValue.st_nlink,
-          lhs.rawValue.st_uid == rhs.rawValue.st_uid,
-          lhs.rawValue.st_gid == rhs.rawValue.st_gid,
-          lhs.rawValue.st_rdev == rhs.rawValue.st_rdev,
-          lhs.rawValue.st_size == rhs.rawValue.st_size,
-          lhs.rawValue.st_blksize == rhs.rawValue.st_blksize,
-          lhs.rawValue.st_blocks == rhs.rawValue.st_blocks,
+    let (left, right) = (lhs.rawValue, rhs.rawValue)
+    guard left.st_dev == right.st_dev,
+          left.st_ino == right.st_ino,
+          left.st_mode == right.st_mode,
+          left.st_nlink == right.st_nlink,
+          left.st_uid == right.st_uid,
+          left.st_gid == right.st_gid,
+          left.st_rdev == right.st_rdev,
+          left.st_size == right.st_size,
+          left.st_blksize == right.st_blksize,
+          left.st_blocks == right.st_blocks,
           lhs.st_atim.tv_sec == rhs.st_atim.tv_sec,
           lhs.st_atim.tv_nsec == rhs.st_atim.tv_nsec,
           lhs.st_mtim.tv_sec == rhs.st_mtim.tv_sec,
@@ -565,8 +568,8 @@ extension Stat: Equatable {
     }
     #endif
     #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD) || os(OpenBSD)
-    guard lhs.rawValue.st_flags == rhs.rawValue.st_flags,
-          lhs.rawValue.st_gen == rhs.rawValue.st_gen else {
+    guard left.st_flags == right.st_flags,
+          left.st_gen == right.st_gen else {
       return false
     }
     #endif
@@ -581,16 +584,17 @@ extension Stat: Hashable {
   /// These are the same fields compared by `==`, fed in the same order.
   /// Alignment padding and platform reserved/"spare" fields are not hashed.
   public func hash(into hasher: inout Hasher) {
-    hasher.combine(rawValue.st_dev)
-    hasher.combine(rawValue.st_ino)
-    hasher.combine(rawValue.st_mode)
-    hasher.combine(rawValue.st_nlink)
-    hasher.combine(rawValue.st_uid)
-    hasher.combine(rawValue.st_gid)
-    hasher.combine(rawValue.st_rdev)
-    hasher.combine(rawValue.st_size)
-    hasher.combine(rawValue.st_blksize)
-    hasher.combine(rawValue.st_blocks)
+    let raw = rawValue
+    hasher.combine(raw.st_dev)
+    hasher.combine(raw.st_ino)
+    hasher.combine(raw.st_mode)
+    hasher.combine(raw.st_nlink)
+    hasher.combine(raw.st_uid)
+    hasher.combine(raw.st_gid)
+    hasher.combine(raw.st_rdev)
+    hasher.combine(raw.st_size)
+    hasher.combine(raw.st_blksize)
+    hasher.combine(raw.st_blocks)
     hasher.combine(st_atim.tv_sec)
     hasher.combine(st_atim.tv_nsec)
     hasher.combine(st_mtim.tv_sec)
@@ -602,8 +606,8 @@ extension Stat: Hashable {
     hasher.combine(st_birthtim.tv_nsec)
     #endif
     #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD) || os(OpenBSD)
-    hasher.combine(rawValue.st_flags)
-    hasher.combine(rawValue.st_gen)
+    hasher.combine(raw.st_flags)
+    hasher.combine(raw.st_gen)
     #endif
   }
 }

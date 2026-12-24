@@ -5,6 +5,8 @@
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
+
+ Changed in rule-forks/apple-swift-system.
 */
 
 #if compiler(>=6.2) && $Lifetimes
@@ -127,9 +129,9 @@ internal func makeRawRequest_readWrite_registered(
 ) -> RawIORequest {
     request.fileDescriptor = file
     request.buffer = buffer.unsafeBuffer
-    request.rawValue.buf_index = UInt16(exactly: buffer.index)!
+    request.sqe.buf_index = UInt16(exactly: buffer.index)!
     request.offset = offset
-    request.rawValue.user_data = context
+    request.sqe.user_data = context
     return request
 }
 
@@ -141,12 +143,12 @@ internal func makeRawRequest_readWrite_registered_slot(
     context: UInt64 = 0,
     request: consuming RawIORequest
 ) -> RawIORequest {
-    request.rawValue.fd = Int32(exactly: file.index)!
+    request.sqe.fd = Int32(exactly: file.index)!
     request.flags = .fixedFile
     request.buffer = buffer.unsafeBuffer
-    request.rawValue.buf_index = UInt16(exactly: buffer.index)!
+    request.sqe.buf_index = UInt16(exactly: buffer.index)!
     request.offset = offset
-    request.rawValue.user_data = context
+    request.sqe.user_data = context
     return request
 }
 
@@ -161,7 +163,7 @@ internal func makeRawRequest_readWrite_unregistered(
     request.fileDescriptor = file
     request.buffer = buffer
     request.offset = offset
-    request.rawValue.user_data = context
+    request.sqe.user_data = context
     return request
 }
 
@@ -173,11 +175,11 @@ internal func makeRawRequest_readWrite_unregistered_slot(
     context: UInt64 = 0,
     request: consuming RawIORequest
 ) -> RawIORequest {
-    request.rawValue.fd = Int32(exactly: file.index)!
+    request.sqe.fd = Int32(exactly: file.index)!
     request.flags = .fixedFile
     request.buffer = buffer
     request.offset = offset
-    request.rawValue.user_data = context
+    request.sqe.user_data = context
     return request
 }
 
@@ -556,28 +558,28 @@ extension IORing.Request {
         switch extractCore() {
         case .nop(let context):
             request.operation = .nop
-            request.rawValue.user_data = context
+            request.sqe.user_data = context
         case .openatSlot(
             let atDirectory, let path, let mode, let options, let permissions, let fileSlot,
             let context):
             // TODO: use rawValue less
             request.operation = .openAt
             request.fileDescriptor = atDirectory
-            request.rawValue.addr = UInt64(
+            request.sqe.addr = UInt64(
                 UInt(bitPattern: pathBuffers.pin(path)))
-            request.rawValue.open_flags = UInt32(bitPattern: options.rawValue | mode.rawValue)
-            request.rawValue.len = permissions?.rawValue ?? 0
-            request.rawValue.file_index = UInt32(fileSlot.index + 1)
-            request.rawValue.user_data = context
+            request.sqe.open_flags = UInt32(bitPattern: options.rawValue | mode.rawValue)
+            request.sqe.len = permissions?.rawValue ?? 0
+            request.sqe.file_index = UInt32(fileSlot.index + 1)
+            request.sqe.user_data = context
         case .openat(
             let atDirectory, let path, let mode, let options, let permissions, let context):
             request.operation = .openAt
             request.fileDescriptor = atDirectory
-            request.rawValue.addr = UInt64(
+            request.sqe.addr = UInt64(
                 UInt(bitPattern: pathBuffers.pin(path)))
-            request.rawValue.open_flags = UInt32(bitPattern: options.rawValue | mode.rawValue)
-            request.rawValue.len = permissions?.rawValue ?? 0
-            request.rawValue.user_data = context
+            request.sqe.open_flags = UInt32(bitPattern: options.rawValue | mode.rawValue)
+            request.sqe.len = permissions?.rawValue ?? 0
+            request.sqe.user_data = context
         case .write(let file, let buffer, let offset, let context):
             request.operation = .writeFixed
             return makeRawRequest_readWrite_registered(
@@ -613,17 +615,17 @@ extension IORing.Request {
         case .close(let file, let context):
             request.operation = .close
             request.fileDescriptor = file
-            request.rawValue.user_data = context
+            request.sqe.user_data = context
         case .closeSlot(let file, let context):
             request.operation = .close
-            request.rawValue.file_index = UInt32(file.index + 1)
-            request.rawValue.user_data = context
+            request.sqe.file_index = UInt32(file.index + 1)
+            request.sqe.user_data = context
         case .unlinkAt(let atDirectory, let path, let context):
             request.operation = .unlinkAt
             request.fileDescriptor = atDirectory
-            request.rawValue.addr = UInt64(
+            request.sqe.addr = UInt64(
                 UInt(bitPattern: pathBuffers.pin(path)))
-            request.rawValue.user_data = context
+            request.sqe.user_data = context
         case .cancelContext(let flags, let targetContext):
             request.operation = .asyncCancel
             request.cancel_flags = flags
@@ -635,16 +637,16 @@ extension IORing.Request {
         case .cancelFDSlot(let flags, let target):
             request.operation = .asyncCancel
             request.cancel_flags = flags
-            request.rawValue.fd = Int32(target.index)
+            request.sqe.fd = Int32(target.index)
         case .cancel(let flags):
             request.operation = .asyncCancel
             request.cancel_flags = flags
         case .pollAdd(let file, let events, let isMultiShot, let context):
             request.operation = .pollAdd
             request.fileDescriptor = file
-            request.rawValue.user_data = context
+            request.sqe.user_data = context
             if isMultiShot {
-                request.rawValue.len = SWIFT_IORING_POLL_ADD_MULTI
+                request.sqe.len = SWIFT_IORING_POLL_ADD_MULTI
             }
             request.pollEvents = events
         }
