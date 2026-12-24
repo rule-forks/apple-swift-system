@@ -12,61 +12,97 @@
 
 import PackageDescription
 
-struct Available {
-  var name: String
-  var version: String
-  var osAvailability: String
-  var sourceAvailability: String
-
-  init(
-    _ version: String,
-    _ osAvailability: String
-  ) {
-    self.name = "System"
-    self.version = version
-    self.osAvailability = osAvailability
-    self.sourceAvailability = "macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
-  }
-
-  var swiftSetting: SwiftSetting {
-    #if SYSTEM_ABI_STABLE
-    // Use availability matching Darwin API.
-    let availability = self.osAvailability
-    #else
-    // Use availability matching SwiftPM default.
-    let availability = self.sourceAvailability
-    #endif
-    return .enableExperimentalFeature(
-      "AvailabilityMacro=\(self.name) \(version):\(availability)")
-  }
-}
-
-let availability: [Available] = [
-  Available("0.0.1", "macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0"),
-
-  Available("0.0.2", "macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0"),
-
-  Available("0.0.3", "macOS 12.3, iOS 15.4, watchOS 8.5, tvOS 15.4"),
-  Available("1.1.0", "macOS 12.3, iOS 15.4, watchOS 8.5, tvOS 15.4"),
-
-  Available("1.1.1", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"),
-  Available("1.2.0", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"),
-
-  Available("1.2.1", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"),
-  Available("1.3.0", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"),
-
-  Available("1.3.1", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4, visionOS 1.0"),
-  Available("1.3.2", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4, visionOS 1.0"),
-  Available("1.4.0", "macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4, visionOS 1.0"),
-
-  Available("1.7.0", "macOS 27.0, iOS 27.0, watchOS 27.0, tvOS 27.0, visionOS 27.0"),
-
-  Available("1.9.0", "macOS 9999, iOS 9999, watchOS 9999, tvOS 9999, visionOS 9999"),
-
-  Available("199", "macOS 9999, iOS 9999, watchOS 9999, tvOS 9999, visionOS 9999"),
-]
-
-let swiftSettingsAvailability = availability.map(\.swiftSetting)
+#if SYSTEM_ABI_STABLE
+    let swiftSettingsAvailability: [SwiftSetting] = [
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 0.0.1:macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 0.0.2:macOS 12.0, iOS 15.0, watchOS 8.0, tvOS 15.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 0.0.3:macOS 12.3, iOS 15.4, watchOS 8.5, tvOS 15.4"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.1.0:macOS 12.3, iOS 15.4, watchOS 8.5, tvOS 15.4"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.1.1:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.2.0:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.2.1:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.3.0:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.3.1:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.3.2:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.4.0:macOS 14.4, iOS 17.4, watchOS 10.4, tvOS 17.4, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.7.0:macOS 27.0, iOS 27.0, watchOS 27.0, tvOS 27.0, visionOS 27.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.9.0:macOS 9999, iOS 9999, watchOS 9999, tvOS 9999, visionOS 9999"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 199:macOS 9999, iOS 9999, watchOS 9999, tvOS 9999, visionOS 9999"
+        ),
+    ]
+#else
+    let swiftSettingsAvailability: [SwiftSetting] = [
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 0.0.1:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 0.0.2:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 0.0.3:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.1.0:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.1.1:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.2.0:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.2.1:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.3.0:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.3.1:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.3.2:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.4.0:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.7.0:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 1.9.0:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+        .enableExperimentalFeature(
+            "AvailabilityMacro=System 199:macOS 10.10, iOS 8.0, watchOS 2.0, tvOS 9.0, visionOS 1.0"
+        ),
+    ]
+#endif
 
 #if SYSTEM_CI
 let swiftSettingsCI: [SwiftSetting] = [
