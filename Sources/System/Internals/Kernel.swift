@@ -19,9 +19,9 @@
     }
 
     @inline(__always)
-    private func lending<Result, Failure: Swift::Error>(
+    func lending<Result, Failure: Swift::Error>(
         _ fd: CInt,
-        _ body: (borrowing Calls.Descriptor) throws(Failure) -> Result
+        _ body: (borrowing ISO.`9945`.Kernel.Descriptor) throws(Failure) -> Result
     ) throws(Failure) -> Result {
         let descriptor = Calls.Descriptor(_rawValue: fd)
         do throws(Failure) {

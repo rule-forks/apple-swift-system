@@ -15,7 +15,8 @@ Code that is written against Apple's library builds against this one when its ma
 | `Errno`, `FilePermissions`, `FileMode`, `FileType` | Apple's types over the C library's numbers |
 | `Stat`, `StatFS`, `MountFlags`, `FileFlags` | Apple's code: each is the C structure or its bits, which a user reads and writes through `rawValue`. rule.codes' `File.Stats` and `File.System.Stats` keep fewer fields and are read only |
 | `FilePath` and its components | Apple's code |
-| `IORing` | Apple's code, with one repair from the original's `main`, named below |
+| `IORing`: setup, the memory maps, submission, waiting, completions, and registering files, buffers and an event descriptor | `Linux.Kernel.IO.Uring` of rule.codes' [linux-kernel](https://github.com/rule-codes/linux-kernel), which kernel hands on; its typed errors become an `Errno` with the same number |
+| `IORing`: the requests and the public types | Apple's code: a request is the 64 bytes of the kernel's entry, which Apple's tests read, and they are copied into rule.codes' ring. The C header `io_uring.h` and the C calls of `CSystem` stay as they were: Apple's tests read the header's types and set up a ring with them, and the calls are part of the API |
 | `Mach.Port` | Apple's type over the rights of rule.codes' [apple-darwin](https://github.com/rule-codes/apple-darwin), which allocates, makes, copies, guards and gives them back. The type itself, the names it keeps, `relinquish` and `withBorrowedName` are Apple's code |
 
 ```swift
@@ -41,11 +42,6 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: the number of each error, calls with an empty buffer, a descriptor that stays open after a call, and registering files and buffers with a ring again.
 
 No rule.codes package depends on this one.
-
-## What differs from apple/swift-system
-
-- different `SystemPackage.IORing.unregisterBuffers()` on Linux: `mutating` and clears the list of registered buffers, as on the original's `main`; at 1.9.1, registering buffers again after this stops the program
-- different `SystemPackage.IORing.unregisterFiles()` on Linux: `mutating` and clears the list of registered files, as on the original's `main`; at 1.9.1, registering files again after this stops the program
 
 ## License
 
