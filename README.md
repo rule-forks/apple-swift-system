@@ -94,6 +94,11 @@ We'd like this package to quickly embrace Swift language and toolchain improveme
 
 (Note: the package has no minimum deployment target, so while it does require clients to use a recent Swift toolchain to build it, the code itself is able to run on any OS release that supports running Swift code.)
 
+## What differs from apple/swift-system
+
+- different `SystemPackage.IORing.unregisterBuffers()`: `mutating` and clears the list of registered buffers, as on the original's `main`; at 1.9.1, registering buffers again after this stops the program
+- different `SystemPackage.IORing.unregisterFiles()`: `mutating` and clears the list of registered files, as on the original's `main`; at 1.9.1, registering files again after this stops the program
+
 ## Licensing
 
 See [LICENSE](LICENSE.txt) for license information. 
