@@ -265,7 +265,7 @@ internal func system_rmdir(
         _ buf: UnsafeMutablePointer<CInterop.PlatformChar>,
         _ len: Int
     ) -> Int {
-        return confstr(name, buf, len)
+        return unsafe confstr(name, buf, len)
     }
 #endif
 

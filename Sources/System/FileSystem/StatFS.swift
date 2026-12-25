@@ -233,8 +233,8 @@
         extension String {
             @usableFromInline
             internal init(_nullTerminatedBytes buffer: UnsafeRawBufferPointer) {
-                let bytes = buffer.prefix { $0 != 0 }
-                self = String(decoding: bytes, as: CInterop.PlatformUnicodeEncoding.self)
+                let bytes = unsafe buffer.prefix { $0 != 0 }
+                self = unsafe String(decoding: bytes, as: CInterop.PlatformUnicodeEncoding.self)
             }
         }
 
@@ -242,14 +242,14 @@
         extension FilePath {
             @usableFromInline
             internal init(_nullTerminatedBytes buffer: UnsafeRawBufferPointer) {
-                let chars = buffer.bindMemory(to: CInterop.PlatformChar.self)
+                let chars = unsafe buffer.bindMemory(to: CInterop.PlatformChar.self)
                 guard let base = chars.baseAddress else {
                     self = FilePath()
                     return
                 }
                 self =
-                    if chars.firstIndex(of: 0) != nil {
-                        FilePath(platformString: base)
+                    if unsafe chars.firstIndex(of: 0) != nil {
+                        unsafe FilePath(platformString: base)
                     } else {
                         withUnsafeTemporaryAllocation(
                             of: CInterop.PlatformChar.self,
@@ -258,9 +258,9 @@
                             guard let terminated = terminatedBuffer.baseAddress else {
                                 preconditionFailure("a capacity of at least one has a base address")
                             }
-                            terminated.initialize(from: base, count: chars.count)
-                            terminatedBuffer[chars.count] = 0
-                            return FilePath(platformString: terminated)
+                            unsafe terminated.initialize(from: base, count: chars.count)
+                            unsafe terminatedBuffer[chars.count] = 0
+                            return unsafe FilePath(platformString: terminated)
                         }
                     }
             }
@@ -489,7 +489,7 @@
             public var typeName: FileSystemTypeName {
                 FileSystemTypeName(
                     rawValue: withUnsafeBytes(of: rawValue.f_fstypename) {
-                        String(_nullTerminatedBytes: $0)
+                        unsafe String(_nullTerminatedBytes: $0)
                     }
                 )
             }
@@ -497,14 +497,14 @@
             @_alwaysEmitIntoClient
             public var mountPoint: FilePath {
                 withUnsafeBytes(of: rawValue.f_mntonname) {
-                    FilePath(_nullTerminatedBytes: $0)
+                    unsafe FilePath(_nullTerminatedBytes: $0)
                 }
             }
 
             @_alwaysEmitIntoClient
             public var mountSource: FilePath {
                 withUnsafeBytes(of: rawValue.f_mntfromname) {
-                    FilePath(_nullTerminatedBytes: $0)
+                    unsafe FilePath(_nullTerminatedBytes: $0)
                 }
             }
         #endif

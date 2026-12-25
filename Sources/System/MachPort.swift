@@ -10,7 +10,7 @@
 #if SYSTEM_PACKAGE_DARWIN
 
     internal import Kernel
-    import Darwin.Mach
+    public import Darwin.Mach
 
     @available(System 1.4.0, *)
     public protocol MachPortRight {}
