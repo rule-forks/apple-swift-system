@@ -19,6 +19,8 @@ Code that is written against Apple's library builds against this one when its ma
 | `IORing`: setup, the memory maps, submission, waiting, completions, and registering files, buffers and an event descriptor | `Linux.Kernel.IO.Uring` of rule.codes' [linux-kernel](https://github.com/rule-codes/linux-kernel), which kernel hands on; its typed errors become an `Errno` with the same number |
 | `IORing`: the requests and the public types | Apple's code: a request is the 64 bytes of the kernel's entry, which Apple's tests read, and they are copied into rule.codes' ring. The C header `io_uring.h` and the C calls of `CSystem` stay as they were: Apple's tests read the header's types and set up a ring with them, and the calls are part of the API |
 | `Mach.Port` | Apple's type over the rights of rule.codes' [apple-darwin](https://github.com/rule-codes/apple-darwin), which allocates, makes, copies, guards and gives them back. The type itself, the names it keeps, `relinquish` and `withBorrowedName` are Apple's code |
+| `DeviceID`, `UserID`, `GroupID`, `Inode` and the file-system names of `StatFS` | Apple's code: each is a C number or string under Apple's name |
+| `CInterop`, platform strings and their conversions | Apple's code: each names a C type or reads the C bytes as Apple does |
 
 ```swift
 // Apple's package
@@ -50,6 +52,14 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: the number of each error, calls with an empty buffer, a descriptor that stays open after a call, and registering files and buffers with a ring again.
 
 No rule.codes package depends on this one.
+
+## What is kept from apple/swift-system
+
+Besides what the table names as Apple's code, these files are the original's, byte for byte:
+
+- `Sources/CSystem/include`: the C headers that Apple's tests import, the liburing header among them
+- `Sources/CSystem/shims.c`: the C file of the target that holds those headers
+- `Sources/CSystemStatFS`: the header of the Linux `statfs` calls behind `StatFS`, which rule.codes does not give with these fields
 
 ## License
 
