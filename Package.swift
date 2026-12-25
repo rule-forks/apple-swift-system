@@ -116,6 +116,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/string", branch: "main"),
     ],
     targets: [
@@ -135,6 +137,8 @@ let package = Package(
                 .target(name: "CSystemStatFS", condition: .when(platforms: [.linux])),
                 .product(name: "Kernel", package: "kernel", condition: .when(platforms: apple + [.linux])),
                 .product(name: "String", package: "string", condition: .when(platforms: apple + [.linux])),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Path", package: "path"),
             ],
             path: "Sources/System",
             exclude: filesToExclude,

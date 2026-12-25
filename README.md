@@ -14,7 +14,8 @@ Code that is written against Apple's library builds against this one when its ma
 | `FileDescriptor.pipe`, and duplicating with options | the C library: the pipe of iso-9945 is always closed in a program the process starts, Apple's only when asked |
 | `Errno`, `FilePermissions`, `FileMode`, `FileType` | Apple's types over the C library's numbers |
 | `Stat`, `StatFS`, `MountFlags`, `FileFlags` | Apple's code: each is the C structure or its bits, which a user reads and writes through `rawValue`. rule.codes' `File.Stats` and `File.System.Stats` keep fewer fields and are read only |
-| `FilePath` and its components | Apple's code |
+| `FilePath`: finding the root and the components, normal form, prefixes and suffixes | rule.codes' [path](https://github.com/rule-codes/path), read over the bytes `FilePath` holds |
+| `FilePath`: what it holds and its coding, normalizing separators, splicing components, extension and stem, text conversions; on POSIX, finding the root | Apple's code: path's answers or costs differ there, or it has no such operation |
 | `IORing` | Apple's code, with one repair from the original's `main`, named below |
 | `Mach.Port` | Apple's code |
 
