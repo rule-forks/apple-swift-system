@@ -96,8 +96,8 @@ We'd like this package to quickly embrace Swift language and toolchain improveme
 
 ## What differs from apple/swift-system
 
-- different `SystemPackage.IORing.unregisterBuffers()`: `mutating` and clears the list of registered buffers, as on the original's `main`; at 1.9.1, registering buffers again after this stops the program
-- different `SystemPackage.IORing.unregisterFiles()`: `mutating` and clears the list of registered files, as on the original's `main`; at 1.9.1, registering files again after this stops the program
+- different `SystemPackage.IORing.unregisterBuffers()` on Linux: `mutating` and clears the list of registered buffers, as on the original's `main`; at 1.9.1, registering buffers again after this stops the program
+- different `SystemPackage.IORing.unregisterFiles()` on Linux: `mutating` and clears the list of registered files, as on the original's `main`; at 1.9.1, registering files again after this stops the program
 
 ## Licensing
 
