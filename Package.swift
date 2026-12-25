@@ -103,7 +103,7 @@ let apple: [Platform] = [.macOS, .macCatalyst, .iOS, .watchOS, .tvOS, .visionOS]
 #endif
 
 let package = Package(
-    name: "apple-swift-system",
+    name: "swift-system",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),

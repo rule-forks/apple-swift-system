@@ -1,4 +1,4 @@
-# apple-swift-system
+# swift-system
 
 Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
@@ -26,8 +26,8 @@ Code that is written against Apple's library builds against this one when its ma
 .product(name: "SystemPackage", package: "swift-system")
 
 // This fork
-.package(url: "https://github.com/rule-forks/apple-swift-system", branch: "main")
-.product(name: "SystemPackage", package: "apple-swift-system")
+.package(url: "https://github.com/rule-forks/swift-system", branch: "main")
+.product(name: "SystemPackage", package: "swift-system")
 ```
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
@@ -36,7 +36,14 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
+SwiftPM names a package by the last part of its URL, which is the same here as for Apple's, so only the `.package` line changes and each `package:` name stays. Where another dependency still takes Apple's package, as swift-nio does, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
+
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-system --mirror https://github.com/rule-forks/swift-system
+swift package config set-mirror --original https://github.com/apple/swift-system.git --mirror https://github.com/rule-forks/swift-system
+```
+
+SwiftPM reads the two spellings of the address as two. A scratch package on Linux with Swift 6.4.4 that also takes `_NIOFileSystem` of Apple's swift-nio 2.106.1 proved these lines on 25 December 2026: with the mirror it builds. Without the mirror the two addresses are one package identity, and `swift build` had not finished after 19 minutes.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. Apple's code for Windows, WASI, Android and the BSDs is still here, but this fork is not built or tested there.
 
