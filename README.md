@@ -47,6 +47,8 @@ swift package config set-mirror --original https://github.com/apple/swift-system
 
 SwiftPM reads the two spellings of the address as two. A scratch package on Linux with Swift 6.4.4 that also takes `_NIOFileSystem` of Apple's swift-nio 2.106.1 proved these lines on 25 December 2026: with the mirror it builds. Without the mirror the two addresses are one package identity, and `swift build` had not finished after 19 minutes.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. Apple's code for Windows, WASI, Android and the BSDs is still here, but this fork is not built or tested there.
 
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: the number of each error, calls with an empty buffer, a descriptor that stays open after a call, and registering files and buffers with a ring again.
