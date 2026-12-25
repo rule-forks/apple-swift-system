@@ -190,8 +190,3 @@ for target in package.targets where ![.system, .binary, .plugin, .macro, .test].
             .treatAllWarnings(as: .error),
         ]
 }
-
-// The original's own target keeps the original's settings until its code is written for the stricter ones above.
-for target in package.targets where target.name == "SystemPackage" {
-    target.swiftSettings = swiftSettings
-}

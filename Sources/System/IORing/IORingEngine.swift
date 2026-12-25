@@ -32,7 +32,7 @@
                 entries = Int(bitPattern: params.sqEntries)
                 features = IORing.Features(params.features)
                 do throws(Uring.Error) {
-                    ring = try Uring(descriptor: descriptor, params: params)
+                    unsafe ring = try Uring(descriptor: descriptor, params: params)
                 } catch {
                     throw Errno(error)
                 }
@@ -42,30 +42,30 @@
         extension IORingEngine {
             @usableFromInline
             internal var freeCount: Int {
-                let unconsumed = Int(bitPattern: ring.unconsumed)
-                let pending = Int(bitPattern: ring.pending)
+                let unconsumed = unsafe Int(bitPattern: ring.unconsumed)
+                let pending = unsafe Int(bitPattern: ring.pending)
                 return entries - unconsumed - pending
             }
 
             @usableFromInline
             internal func push(_ request: consuming RawIORequest) {
-                ring.next.entry = Uring.Submission.Queue.Entry(request)
-                ring.advance()
+                unsafe ring.next.entry = Uring.Submission.Queue.Entry(request)
+                unsafe ring.advance()
             }
 
             @usableFromInline
             internal func submit() throws(Errno) {
-                _ = ring.flush()
+                _ = unsafe ring.flush()
                 repeat {
                     do throws(Uring.Error) {
-                        _ = try ring.enter(toSubmit: ring.unconsumed, minComplete: .zero, flags: [])
+                        _ = unsafe try ring.enter(toSubmit: ring.unconsumed, minComplete: .zero, flags: [])
                     } catch {
                         let code = error.code.posix
                         if code != EINTR && code != EAGAIN {
                             throw Errno(error)
                         }
                     }
-                } while ring.unconsumed != .zero
+                } while unsafe ring.unconsumed != .zero
             }
         }
 
@@ -76,9 +76,9 @@
                 while true {
                     do throws(Uring.Error) {
                         if let timeout {
-                            _ = try ring.enter(toSubmit: .zero, minComplete: minimum, timeout: timeout, flags: [])
+                            _ = unsafe try ring.enter(toSubmit: .zero, minComplete: minimum, timeout: timeout, flags: [])
                         } else {
-                            _ = try ring.enter(toSubmit: .zero, minComplete: minimum, flags: .getEvents)
+                            _ = unsafe try ring.enter(toSubmit: .zero, minComplete: minimum, flags: .getEvents)
                         }
                         return true
                     } catch {
@@ -96,7 +96,7 @@
 
             @usableFromInline
             internal func take() -> swift_io_uring_cqe? {
-                guard let entry = ring.take() else { return nil }
+                guard let entry = unsafe ring.take() else { return nil }
                 return swift_io_uring_cqe(entry)
             }
         }
@@ -105,39 +105,39 @@
             internal func register(eventDescriptor: FileDescriptor) throws(Errno) {
                 try retrying { () throws(Uring.Error) in
                     try eventDescriptor.lent { descriptor throws(Uring.Error) in
-                        try ring.register(eventfd: descriptor)
+                        unsafe try ring.register(eventfd: descriptor)
                     }
                 }
             }
 
             internal func unregisterEventDescriptor() throws(Errno) {
-                try retrying { () throws(Uring.Error) in try ring.unregisterEventfd() }
+                try retrying { () throws(Uring.Error) in unsafe try ring.unregisterEventfd() }
             }
 
             internal func register(emptyFiles count: Int) throws(Errno) {
                 let slots = [Int32](repeating: -1, count: count)
-                try retrying { () throws(Uring.Error) in try ring.register(files: slots.span) }
+                try retrying { () throws(Uring.Error) in unsafe try ring.register(files: slots.span) }
             }
 
             internal func unregisterFiles() throws(Errno) {
-                try retrying { () throws(Uring.Error) in try ring.unregisterFiles() }
+                try retrying { () throws(Uring.Error) in unsafe try ring.unregisterFiles() }
             }
 
             internal func register(buffers: some Swift.Collection<UnsafeMutableRawBufferPointer>) throws(Errno) {
-                let segments = buffers.map { ISO.`9945`.Kernel.IO.Vector.Segment($0) }
+                let segments = unsafe buffers.map { unsafe ISO.`9945`.Kernel.IO.Vector.Segment($0) }
                 try segments.withUnsafeBufferPointer { pointer throws(Errno) in
-                    try retrying { () throws(Uring.Error) in try ring.register(buffers: pointer) }
+                    try retrying { () throws(Uring.Error) in unsafe try ring.register(buffers: pointer) }
                 }
             }
 
             internal func unregisterBuffers() throws(Errno) {
-                try retrying { () throws(Uring.Error) in try ring.unregisterBuffers() }
+                try retrying { () throws(Uring.Error) in unsafe try ring.unregisterBuffers() }
             }
 
             internal func supports(_ operation: swift_io_uring_op) throws(Errno) -> Bool {
                 guard let opcode = Uring.Opcode(operation) else { return false }
                 var supported = false
-                try retrying { () throws(Uring.Error) in supported = try ring.supports(opcode) }
+                try retrying { () throws(Uring.Error) in supported = unsafe try ring.supports(opcode) }
                 return supported
             }
 
@@ -187,7 +187,7 @@
 
         extension Uring.Submission.Queue.Entry {
             fileprivate init(_ request: consuming RawIORequest) {
-                self.init(bytes: unsafeBitCast(request.rawValue, to: InlineArray<64, UInt8>.self))
+                unsafe self.init(bytes: unsafeBitCast(request.rawValue, to: InlineArray<64, UInt8>.self))
             }
         }
 

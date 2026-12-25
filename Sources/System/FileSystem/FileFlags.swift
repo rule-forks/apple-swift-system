@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift System open source project
 //
@@ -7,7 +7,7 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
 // |------------------------|
 // | Swift API to C Mapping |
@@ -40,211 +40,97 @@
 
 #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD) || os(OpenBSD)
 
-/// File-specific flags found in the `st_flags` property of a `stat` struct
-/// or used as input to `chflags()`.
-///
-/// - Note: Only available on Darwin, FreeBSD, and OpenBSD.
-@frozen
-@available(System 1.7.0, *)
-public struct FileFlags: OptionSet, Sendable, Hashable, Codable {
-  
-  /// The raw C flags.
-  @_alwaysEmitIntoClient
-  public let rawValue: CInterop.FileFlags
+    @frozen
+    @available(System 1.7.0, *)
+    public struct FileFlags: OptionSet, Sendable, Hashable, Codable {
 
-  /// Creates a strongly-typed `FileFlags` from the raw C value.
-  @_alwaysEmitIntoClient
-  public init(rawValue: CInterop.FileFlags) { self.rawValue = rawValue }
+        @_alwaysEmitIntoClient
+        public let rawValue: CInterop.FileFlags
 
-  // MARK: Flags Available on Darwin, FreeBSD, and OpenBSD
+        @_alwaysEmitIntoClient
+        public init(rawValue: CInterop.FileFlags) { self.rawValue = rawValue }
 
-  /// Do not dump the file during backups.
-  ///
-  /// The corresponding C constant is `UF_NODUMP`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var noDump: FileFlags { FileFlags(rawValue: _UF_NODUMP) }
+        #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD)
+            @_alwaysEmitIntoClient
+            public static var opaque: FileFlags { FileFlags(rawValue: _UF_OPAQUE) }
 
-  /// File may not be changed.
-  ///
-  /// The corresponding C constant is `UF_IMMUTABLE`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var userImmutable: FileFlags { FileFlags(rawValue: _UF_IMMUTABLE) }
+            @_alwaysEmitIntoClient
+            public static var hidden: FileFlags { FileFlags(rawValue: _UF_HIDDEN) }
 
-  /// Writes to the file may only append.
-  ///
-  /// The corresponding C constant is `UF_APPEND`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var userAppend: FileFlags { FileFlags(rawValue: _UF_APPEND) }
+            @_alwaysEmitIntoClient
+            public static var systemNoUnlink: FileFlags { FileFlags(rawValue: _SF_NOUNLINK) }
+        #endif
 
-  /// File has been archived.
-  ///
-  /// The corresponding C constant is `SF_ARCHIVED`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var archived: FileFlags { FileFlags(rawValue: _SF_ARCHIVED) }
+        #if SYSTEM_PACKAGE_DARWIN
+            @_alwaysEmitIntoClient
+            public static var compressed: FileFlags { FileFlags(rawValue: _UF_COMPRESSED) }
 
-  /// File may not be changed.
-  ///
-  /// The corresponding C constant is `SF_IMMUTABLE`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var systemImmutable: FileFlags { FileFlags(rawValue: _SF_IMMUTABLE) }
+            @_alwaysEmitIntoClient
+            public static var tracked: FileFlags { FileFlags(rawValue: _UF_TRACKED) }
 
-  /// Writes to the file may only append.
-  ///
-  /// The corresponding C constant is `SF_APPEND`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var systemAppend: FileFlags { FileFlags(rawValue: _SF_APPEND) }
+            @_alwaysEmitIntoClient
+            public static var dataVault: FileFlags { FileFlags(rawValue: _UF_DATAVAULT) }
 
-  // MARK: Flags Available on Darwin and FreeBSD
+            @_alwaysEmitIntoClient
+            public static var restricted: FileFlags { FileFlags(rawValue: _SF_RESTRICTED) }
 
-  #if SYSTEM_PACKAGE_DARWIN || os(FreeBSD)
-  /// Directory is opaque when viewed through a union mount.
-  ///
-  /// The corresponding C constant is `UF_OPAQUE`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var opaque: FileFlags { FileFlags(rawValue: _UF_OPAQUE) }
+            @_alwaysEmitIntoClient
+            public static var firmlink: FileFlags { FileFlags(rawValue: _SF_FIRMLINK) }
 
-  /// File should not be displayed in a GUI.
-  ///
-  /// The corresponding C constant is `UF_HIDDEN`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var hidden: FileFlags { FileFlags(rawValue: _UF_HIDDEN) }
+            @_alwaysEmitIntoClient
+            public static var dataless: FileFlags { FileFlags(rawValue: _SF_DATALESS) }
+        #endif
 
-  /// File may not be removed or renamed.
-  ///
-  /// The corresponding C constant is `SF_NOUNLINK`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var systemNoUnlink: FileFlags { FileFlags(rawValue: _SF_NOUNLINK) }
-  #endif
+        #if os(FreeBSD)
+            @_alwaysEmitIntoClient
+            public static var userNoUnlink: FileFlags { FileFlags(rawValue: _UF_NOUNLINK) }
 
-  // MARK: Flags Available on Darwin only
+            @_alwaysEmitIntoClient
+            public static var offline: FileFlags { FileFlags(rawValue: _UF_OFFLINE) }
 
-  #if SYSTEM_PACKAGE_DARWIN
-  /// File is compressed at the file system level.
-  ///
-  /// The corresponding C constant is `UF_COMPRESSED`.
-  /// - Note: This flag is read-only. Attempting to change it will result in undefined behavior.
-  @_alwaysEmitIntoClient
-  public static var compressed: FileFlags { FileFlags(rawValue: _UF_COMPRESSED) }
+            @_alwaysEmitIntoClient
+            public static var readOnly: FileFlags { FileFlags(rawValue: _UF_READONLY) }
 
-  /// File is tracked for the purpose of document IDs.
-  ///
-  /// The corresponding C constant is `UF_TRACKED`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var tracked: FileFlags { FileFlags(rawValue: _UF_TRACKED) }
+            @_alwaysEmitIntoClient
+            public static var reparse: FileFlags { FileFlags(rawValue: _UF_REPARSE) }
 
-  /// File requires an entitlement for reading and writing.
-  ///
-  /// The corresponding C constant is `UF_DATAVAULT`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var dataVault: FileFlags { FileFlags(rawValue: _UF_DATAVAULT) }
+            @_alwaysEmitIntoClient
+            public static var sparse: FileFlags { FileFlags(rawValue: _UF_SPARSE) }
 
-  /// File requires an entitlement for writing.
-  ///
-  /// The corresponding C constant is `SF_RESTRICTED`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var restricted: FileFlags { FileFlags(rawValue: _SF_RESTRICTED) }
+            @_alwaysEmitIntoClient
+            public static var system: FileFlags { FileFlags(rawValue: _UF_SYSTEM) }
 
-  /// File is a firmlink.
-  ///
-  /// Firmlinks are used by macOS to create transparent links between
-  /// the read-only system volume and writable data volume. For example,
-  /// the `/Applications` folder on the system volume is a firmlink to
-  /// the `/Applications` folder on the data volume, allowing the user
-  /// to see both system- and user-installed applications in a single folder.
-  ///
-  /// The corresponding C constant is `SF_FIRMLINK`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var firmlink: FileFlags { FileFlags(rawValue: _SF_FIRMLINK) }
+            @_alwaysEmitIntoClient
+            public static var snapshot: FileFlags { FileFlags(rawValue: _SF_SNAPSHOT) }
+        #endif
+    }
 
-  /// File is a dataless placeholder (content is stored remotely).
-  ///
-  /// The system will attempt to materialize the file when accessed according to
-  /// the dataless file materialization policy of the accessing thread or process.
-  /// See `getiopolicy_np(3)`.
-  ///
-  /// The corresponding C constant is `SF_DATALESS`.
-  /// - Note: This flag is read-only. Attempting to change it will result in undefined behavior.
-  @_alwaysEmitIntoClient
-  public static var dataless: FileFlags { FileFlags(rawValue: _SF_DATALESS) }
-  #endif
+    @available(System 1.7.0, *)
+    extension FileFlags {
 
-  // MARK: Flags Available on FreeBSD Only
+        @_alwaysEmitIntoClient
+        public static var noDump: FileFlags { FileFlags(rawValue: _UF_NODUMP) }
 
-  #if os(FreeBSD)
-  /// File may not be removed or renamed.
-  ///
-  /// The corresponding C constant is `UF_NOUNLINK`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var userNoUnlink: FileFlags { FileFlags(rawValue: _UF_NOUNLINK) }
+        @_alwaysEmitIntoClient
+        public static var userImmutable: FileFlags { FileFlags(rawValue: _UF_IMMUTABLE) }
 
-  /// File has the Windows offline attribute.
-  ///
-  /// File systems may use this flag for compatibility with the Windows `FILE_ATTRIBUTE_OFFLINE` attribute,
-  /// but otherwise provide no special handling when it's set.
-  ///
-  /// The corresponding C constant is `UF_OFFLINE`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var offline: FileFlags { FileFlags(rawValue: _UF_OFFLINE) }
+        @_alwaysEmitIntoClient
+        public static var userAppend: FileFlags { FileFlags(rawValue: _UF_APPEND) }
 
-  /// File is read-only.
-  ///
-  /// File systems may use this flag for compatibility with the Windows `FILE_ATTRIBUTE_READONLY` attribute.
-  ///
-  /// The corresponding C constant is `UF_READONLY`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var readOnly: FileFlags { FileFlags(rawValue: _UF_READONLY) }
+        @_alwaysEmitIntoClient
+        public static var archived: FileFlags { FileFlags(rawValue: _SF_ARCHIVED) }
 
-  /// File contains a Windows reparse point.
-  ///
-  /// File systems may use this flag for compatibility with the Windows `FILE_ATTRIBUTE_REPARSE_POINT` attribute.
-  ///
-  /// The corresponding C constant is `UF_REPARSE`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var reparse: FileFlags { FileFlags(rawValue: _UF_REPARSE) }
+        @_alwaysEmitIntoClient
+        public static var systemImmutable: FileFlags { FileFlags(rawValue: _SF_IMMUTABLE) }
 
-  /// File is sparse.
-  ///
-  /// File systems may use this flag for compatibility with the Windows `FILE_ATTRIBUTE_SPARSE_FILE` attribute,
-  /// or to indicate a sparse file.
-  ///
-  /// The corresponding C constant is `UF_SPARSE`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var sparse: FileFlags { FileFlags(rawValue: _UF_SPARSE) }
+        @_alwaysEmitIntoClient
+        public static var systemAppend: FileFlags { FileFlags(rawValue: _SF_APPEND) }
+    }
+#endif
 
-  /// File has the Windows system attribute.
-  ///
-  /// File systems may use this flag for compatibility with the Windows `FILE_ATTRIBUTE_SYSTEM` attribute,
-  /// but otherwise provide no special handling when it's set.
-  ///
-  /// The corresponding C constant is `UF_SYSTEM`.
-  /// - Note: This flag may be changed by the file owner or superuser.
-  @_alwaysEmitIntoClient
-  public static var system: FileFlags { FileFlags(rawValue: _UF_SYSTEM) }
-
-  /// File is a snapshot.
-  ///
-  /// The corresponding C constant is `SF_SNAPSHOT`.
-  /// - Note: This flag may only be changed by the superuser.
-  @_alwaysEmitIntoClient
-  public static var snapshot: FileFlags { FileFlags(rawValue: _SF_SNAPSHOT) }
-  #endif
-}
+#if SYSTEM_PACKAGE_DARWIN || os(FreeBSD) || os(OpenBSD)
+    @available(System 1.7.0, *)
+    extension CInterop.FileFlags {
+        @inlinable internal init(_ brand: FileFlags) { self = brand.rawValue }
+    }
 #endif
