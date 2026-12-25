@@ -136,6 +136,7 @@ let package = Package(
                 .target(name: "CSystem"),
                 .target(name: "CSystemStatFS", condition: .when(platforms: [.linux])),
                 .product(name: "Kernel", package: "kernel", condition: .when(platforms: apple + [.linux])),
+                .product(name: "Kernel Completion", package: "kernel", condition: .when(platforms: [.linux])),
                 .product(name: "String", package: "string", condition: .when(platforms: apple + [.linux])),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Path", package: "path"),
