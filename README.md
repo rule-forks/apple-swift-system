@@ -55,6 +55,8 @@ The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: th
 
 No rule.codes package depends on this one.
 
+The swap has a price, measured on 4 Linux cores: a clean release build of a user takes 400 s and resolves 126 packages, against 8 s and 1 package with Apple's. Calls on a descriptor are 2.6 to 4.2 percent slower and iterating a path's components 9.5 percent slower; the other path operations are as fast or faster.
+
 ## What is kept from apple/swift-system
 
 Besides what the table names as Apple's code, these files are the original's, byte for byte:
